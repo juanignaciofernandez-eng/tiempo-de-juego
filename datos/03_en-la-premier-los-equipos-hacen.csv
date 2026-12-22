@@ -1,0 +1,21 @@
+deporte,período o medida,valor,unidad
+Fútbol,En sprint,40,"Aumento de la distancia recorrida por partido, de 2015-16 a 2024-25"
+Fútbol,A alta intensidad,27,"Aumento de la distancia recorrida por partido, de 2015-16 a 2024-25"
+Fútbol,A alta velocidad,23,"Aumento de la distancia recorrida por partido, de 2015-16 a 2024-25"
+Tenis,2022,4.3,"golpes por punto en promedio, saque incluido"
+Tenis,2023,4.2,"golpes por punto en promedio, saque incluido"
+Tenis,2024,4.1,"golpes por punto en promedio, saque incluido"
+Tenis,2025,4,"golpes por punto en promedio, saque incluido"
+Béisbol,2008,91.9,millas por hora
+Béisbol,2013,92.7,millas por hora
+Béisbol,2021,93.7,millas por hora
+Béisbol,2025,94.5,millas por hora
+Béisbol,2026,94.8,millas por hora
+NBA,1980-81,101.8,posesiones cada 48 minutos
+NBA,1990-91,97.8,posesiones cada 48 minutos
+NBA,2000-01,91.3,posesiones cada 48 minutos
+NBA,2004-05,90.9,posesiones cada 48 minutos
+NBA,2010-11,92.1,posesiones cada 48 minutos
+NBA,2015-16,95.8,posesiones cada 48 minutos
+NBA,2020-21,99.2,posesiones cada 48 minutos
+NBA,2025-26,99.4,posesiones cada 48 minutos

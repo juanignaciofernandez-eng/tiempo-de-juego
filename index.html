@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiempo de juego 2026</title>
+<meta name="description" content="Dashboard interactivo: los jugadores piden jugar menos, pero el calendario del deporte sigue creciendo. Partidos, lesiones, audiencia, plata, el caso del béisbol, el debate de los 5 sets y el fútbol argentino. Fuentes públicas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DotGothic16&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06080b;--panel:#0d1117;--panel2:#121821;--line:#232c38;--ink:#eef2f6;--mut:#a3adba;--dim:#6b7684;--amb:#ffb000;--ambk:#3a2900;--red:#ff4d4d;--grn:#22d17a;--cy:#4fc3ff;--led:'DotGothic16',monospace;--hd:'Barlow Condensed',Inter,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px;background:var(--bg);overflow-x:clip}
+body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.045) 1px,transparent 1.2px) 0 0/6px 6px,radial-gradient(ellipse 80% 50% at 50% -10%,rgba(255,176,0,.10),transparent 70%),var(--bg);overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3{font-family:var(--hd);font-weight:800;line-height:1.02;letter-spacing:.005em;margin:0;text-wrap:balance}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* marcador fijo */
+.sb{position:sticky;top:0;z-index:10;background:linear-gradient(#0a0d12,#07090c);border-bottom:2px solid #1b222c;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.sb .wrap{display:flex;align-items:center;gap:14px;padding-top:9px;padding-bottom:9px}
+.sb-l{font:800 18px var(--hd);letter-spacing:.06em;text-transform:uppercase;margin-right:auto;display:flex;align-items:center;gap:10px}
+.sb-l i{width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.clk{display:flex;align-items:center;gap:10px;background:#000;border:1px solid #2a3340;border-radius:6px;padding:4px 12px}
+.clk b{font:22px/1 var(--led);color:var(--amb);text-shadow:0 0 8px rgba(255,176,0,.6);min-width:3.3em;text-align:right}
+.clk span{font:12px var(--led);color:var(--grn);text-shadow:0 0 6px rgba(34,209,122,.5);min-width:5.8em;text-align:center;text-transform:uppercase}
+.pbar{position:absolute;left:0;bottom:-2px;height:2px;background:var(--amb);width:0;box-shadow:0 0 8px var(--amb)}
+@media(max-width:560px){.sb-l{font-size:15px}.clk b{font-size:18px}.clk span{min-width:auto;font-size:11px}}
+
+/* hero */
+.hero{padding:clamp(28px,5vw,64px) 0 26px}
+.board{border:2px solid #1f2731;border-radius:14px;background:linear-gradient(180deg,#0b0f15,#080a0e);padding:clamp(18px,3vw,34px);box-shadow:inset 0 0 0 6px #05070a,0 30px 70px rgba(0,0,0,.45)}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-bottom:22px}
+.tm{font:800 clamp(18px,2.6vw,30px) var(--hd);letter-spacing:.08em;text-transform:uppercase}
+.tm.r{text-align:right}.tm small{display:block;font:12px var(--led);letter-spacing:.06em;color:var(--dim)}
+.sc{display:flex;gap:8px;font:clamp(40px,7vw,78px)/1 var(--led);color:var(--amb);text-shadow:0 0 14px rgba(255,176,0,.55)}
+.sc i{font-style:normal;background:#000;border:1px solid #2a3340;border-radius:8px;padding:6px 14px}
+.sc em{font-style:normal;color:var(--dim);align-self:center;font-size:.5em}
+.hero h1{font-size:clamp(38px,6.2vw,74px);text-transform:uppercase}
+.hero h1 span{color:var(--amb)}
+.dek{font-size:clamp(16px,1.6vw,18.5px);color:#cfd6df;max-width:66ch;margin:16px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:26px}
+.kp{background:#000;border:1px solid #232c38;border-radius:10px;padding:14px 16px}
+.kp b{display:block;font:clamp(30px,3.4vw,40px)/1 var(--led);color:var(--amb);text-shadow:0 0 10px rgba(255,176,0,.45)}
+.kp span{display:block;font-size:13px;color:var(--mut);margin-top:8px;line-height:1.4}
+.kp em{display:block;font-style:normal;font-size:12px;color:var(--dim);margin-top:4px}
+.asof{font-size:12.5px;color:var(--dim);margin-top:16px}
+@media(max-width:820px){.kpis{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.vs{gap:8px}.tm{font-size:15px;letter-spacing:.03em}.tm small{display:none}.sc{font-size:36px;gap:5px}.sc i{padding:4px 9px}}
+
+/* tiempos */
+.half{margin:46px 0 14px;display:flex;align-items:center;gap:16px}
+.half b{font:13px var(--led);color:#000;background:var(--amb);padding:6px 10px;border-radius:4px;white-space:nowrap;box-shadow:0 0 14px rgba(255,176,0,.35)}
+.half h2{font-size:clamp(28px,3.6vw,42px);text-transform:uppercase}
+.half::after{content:'';flex:1;height:2px;background:repeating-linear-gradient(90deg,#2a3340 0 8px,transparent 8px 14px)}
+.half p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.half div{min-width:0}
+
+/* niveles */
+.lv{border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--panel),#0a0e13);padding:clamp(18px,2.6vw,30px);margin-bottom:22px;position:relative;opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.lv.in{opacity:1;transform:none}
+.lv-k{display:flex;align-items:center;gap:10px;margin-bottom:12px;font:12px var(--led);color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.lv-k b{font-weight:400;color:#000;background:var(--grn);padding:3px 7px;border-radius:3px}
+.lv h3{font-size:clamp(26px,3vw,38px);max-width:30ch}
+.sub{font-size:13.5px;color:var(--mut);margin:10px 0 18px;border-left:3px solid var(--amb);padding-left:10px;max-width:80ch}
+.take{margin:18px 0 0;padding-top:14px;border-top:1px dashed #2a3340;font-weight:600;font-size:15.5px;line-height:1.6;color:#e6ebf1;max-width:86ch}
+.take::before{content:'► ';color:var(--amb)}
+.fn{font-size:12.5px;color:var(--dim);margin:8px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:18px}
+.tl{background:#000;border:1px solid #222a35;border-radius:10px;padding:14px 16px}
+.tl b{display:block;font:26px/1.05 var(--led);color:var(--amb)}
+.tl p{margin:8px 0 0;font-size:13.5px;color:var(--mut);line-height:1.45}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.btn{font:13px var(--led);text-transform:uppercase;color:var(--mut);background:#000;border:1px solid #2a3340;border-radius:6px;padding:9px 14px;cursor:pointer;min-height:40px}
+.btn:hover{color:var(--ink);border-color:#4a5666}
+.btn.on{color:#000;background:var(--amb);border-color:var(--amb);box-shadow:0 0 12px rgba(255,176,0,.35)}
+.btn:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+
+/* barras */
+.hb{display:grid;gap:12px}
+.hb-r{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr) 130px;gap:14px;align-items:center}
+.hb-n{font-weight:600;font-size:15px}.hb-n small{display:block;color:var(--dim);font-size:12.5px;font-weight:500}
+.hb-t{position:relative;height:26px;background:repeating-linear-gradient(90deg,#141a22 0 10px,#10151c 10px 12px);border-radius:4px;overflow:hidden}
+.hb-t i{position:absolute;left:0;top:0;bottom:0;width:0;background:repeating-linear-gradient(90deg,var(--c) 0 10px,color-mix(in srgb,var(--c) 70%,#000) 10px 12px);transition:width 1.1s cubic-bezier(.2,.7,.2,1);box-shadow:0 0 12px color-mix(in srgb,var(--c) 40%,transparent)}
+.hb-v{font:19px var(--led);text-align:right;color:var(--c);white-space:nowrap}
+@media(max-width:600px){.hb-r{grid-template-columns:1fr auto;row-gap:6px}.hb-t,.tv-t{grid-column:1/-1;grid-row:2}.tv-t .hb-t{grid-row:auto}}
+
+/* columnas */
+.cols{display:flex;align-items:flex-end;gap:clamp(6px,1.4vw,16px);height:280px;padding-top:30px;border-bottom:2px solid #2a3340}
+.co{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.co b{font:clamp(13px,1.8vw,20px) var(--led);color:var(--c);margin-bottom:6px;white-space:nowrap}
+.co i{width:min(100%,86px);height:0;background:repeating-linear-gradient(0deg,var(--c) 0 9px,color-mix(in srgb,var(--c) 65%,#000) 9px 11px);border-radius:3px 3px 0 0;transition:height 1s cubic-bezier(.2,.7,.2,1);box-shadow:0 0 14px color-mix(in srgb,var(--c) 35%,transparent)}
+.co-l{display:flex;justify-content:space-between;gap:clamp(6px,1.4vw,16px);margin-top:8px}
+.co-l span{flex:1;text-align:center;font-size:12.5px;color:var(--mut);line-height:1.3}
+.co-l span em{display:block;font-style:normal;color:var(--dim);font-size:11.5px}
+
+/* línea */
+.fig{position:relative;height:300px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font:12px Inter,sans-serif;fill:var(--mut)}
+.fig text.v{font:15px var(--led);fill:var(--amb)}
+
+/* duelo */
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.du{border-radius:10px;padding:16px 18px;background:#000;border:1px solid #222a35}
+.du h4{margin:0 0 10px;font:13px var(--led);text-transform:uppercase;letter-spacing:.04em}
+.du.a h4{color:var(--red)}.du.b h4{color:var(--cy)}
+.du ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.du li{font-size:14px;color:#d4dbe3;line-height:1.5}.du li b{color:var(--ink)}
+@media(max-width:700px){.duel{grid-template-columns:1fr}}
+
+/* tablero de entretiempo */
+.jb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.jb div{background:#000;border:1px solid #2a3340;border-radius:10px;padding:18px;position:relative;overflow:hidden}
+.jb div::before{content:attr(data-k);position:absolute;top:10px;right:12px;font:11px var(--led);color:var(--dim)}
+.jb b{display:block;font:clamp(36px,4.4vw,52px)/1 var(--led);color:var(--grn);text-shadow:0 0 12px rgba(34,209,122,.45)}
+.jb p{margin:10px 0 0;color:var(--mut);font-size:14px;line-height:1.45}
+
+/* tenis */
+.tn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.tsb{background:#000;border:1px solid #2a3340;border-radius:10px;padding:16px}
+.tsb-h{display:flex;justify-content:space-between;font:12px var(--led);color:var(--dim);margin-bottom:12px;text-transform:uppercase}
+.tsets{display:flex;gap:8px;margin-bottom:16px}
+.tsets i{flex:1;height:46px;border-radius:6px;background:#11161d;border:1px solid #232c38;display:grid;place-items:center;font:20px var(--led);color:#3a4350;font-style:normal;transition:all .35s}
+.tsets i.on{background:var(--ambk);border-color:var(--amb);color:var(--amb);text-shadow:0 0 8px rgba(255,176,0,.6)}
+.tsets i.off{opacity:.25}
+.tbig{display:flex;align-items:baseline;gap:12px}
+.tbig b{font:56px/1 var(--led);color:var(--amb);text-shadow:0 0 12px rgba(255,176,0,.5)}
+.tbig span{color:var(--mut);font-size:14px}
+.tlist{display:grid;gap:10px}
+.tlist div{background:#000;border:1px solid #222a35;border-radius:10px;padding:12px 14px;display:flex;gap:14px;align-items:baseline}
+.tlist b{font:24px var(--led);color:var(--amb);min-width:3.2em}
+.tlist span{font-size:14px;color:var(--mut);line-height:1.45}
+@media(max-width:760px){.tn{grid-template-columns:1fr}}
+
+/* final */
+.fin{border:2px solid var(--amb);border-radius:14px;background:linear-gradient(180deg,#120e04,#0a0b0d);padding:clamp(20px,3vw,34px);margin-top:40px;box-shadow:0 0 40px rgba(255,176,0,.1)}
+.fin h2{font-size:clamp(30px,4vw,46px);text-transform:uppercase}
+.fin .vs{margin:16px 0 22px}
+.fin ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.fin li{background:#000;border:1px solid #2a2310;border-radius:10px;padding:14px 16px}
+.fin li b{display:block;font:13px var(--led);color:var(--amb);margin-bottom:6px;text-transform:uppercase}
+.fin li span{font-size:14.5px;color:#d9dee5;line-height:1.5}
+details.src{margin-top:34px;border-top:1px solid var(--line);padding-top:14px}
+details.src summary{cursor:pointer;font:14px var(--led);color:var(--amb);text-transform:uppercase;min-height:40px;display:flex;align-items:center}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:10px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase}
+td:first-child{font-weight:600}
+.tw{max-width:100%}
+.notes p{font-size:13.5px;color:var(--mut);max-width:90ch}
+footer{text-align:center;color:var(--dim);font-size:13px;padding:40px 0 56px}
+footer b{display:block;font:22px var(--led);color:var(--amb);margin-bottom:6px}
+.tip{position:absolute;pointer-events:none;background:#000;border:1px solid var(--amb);border-radius:6px;padding:8px 10px;font-size:12.5px;line-height:1.4;max-width:240px;opacity:0;transition:opacity .15s;z-index:3}
+.tip b{display:block;color:var(--amb);font-family:var(--led);font-weight:400}
+
+.lg2{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--mut);margin-bottom:10px}.lg2 i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:7px;vertical-align:-1px}
+.tv-t{display:grid;gap:4px}.hb-t.sm{height:12px}.nc{position:absolute;left:8px;top:-1px;font:11px var(--led);color:var(--dim)}
+.hb-v small{display:block;font:11.5px Inter,sans-serif;color:var(--dim);margin-top:2px}
+.cw2{margin:0 -6px}
+.ctrack{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px max(6px,calc((100% - min(420px,86%))/2)) 14px;scrollbar-width:none}
+.ctrack::-webkit-scrollbar{display:none}
+.pc{flex:0 0 min(420px,86%);scroll-snap-align:center;background:#000;border:1px solid #222a35;border-top:4px solid var(--c);border-radius:12px;padding:18px 20px;opacity:.5;transform:scale(.97);transition:opacity .25s,transform .25s}
+.pc.on{opacity:1;transform:none;box-shadow:0 0 24px color-mix(in srgb,var(--c) 18%,transparent)}
+.pc-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.pc-h b{font:800 30px var(--hd);text-transform:uppercase;color:var(--c)}
+.pc-h span{font:11px var(--led);text-transform:uppercase;color:#000;background:var(--c);padding:4px 8px;border-radius:3px}
+.pc ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.pc li{display:flex;gap:12px}.pc li em{font:16px var(--led);font-style:normal;color:var(--c);min-width:1.2em}
+.pc strong{display:block;font-size:15px}.pc li p{margin:3px 0 0;font-size:13.5px;color:var(--mut);line-height:1.45}
+.pc-r{margin:16px 0 0;padding-top:12px;border-top:1px dashed #2a3340;font-size:13.5px;color:#d7dde4;line-height:1.5}
+.pc-r b{display:block;font:11px var(--led);color:var(--dim);font-weight:400;margin-bottom:4px}
+.cnav{display:flex;justify-content:center;align-items:center;gap:14px}.cn{font:13px var(--led);color:var(--mut);min-width:3.5em;text-align:center}
+</style>
+</head>
+<body>
+<header class="sb"><div class="wrap"><div class="sb-l"><i></i>Tiempo de juego 2026</div><div class="clk" aria-label="Reloj del partido: avance de la página"><b id="clk">0'</b><span id="per">PREVIA</span></div></div><div class="pbar" id="pbar"></div></header>
+
+<main class="wrap">
+<section class="hero"><div class="board">
+  <div class="vs" aria-hidden="true"><div class="tm">Jugadores<small>piden jugar menos</small></div><div class="sc"><i>0</i><em>:</em><i>3</i></div><div class="tm r">Calendario<small>sigue creciendo</small></div></div>
+  <h1>Los jugadores piden jugar menos. <span>Las ligas suman partidos.</span></h1>
+  <p class="dek">Técnicos de la NBA, tenistas y futbolistas repiten lo mismo: se juega demasiado. Pero el Mundial, la Champions y la NFL siguen agregando partidos, porque cada partido es algo más para vender. Este análisis mide cuánto se juega, si los jugadores se lesionan más, si el público se cansa, quién gana con todo esto y qué pasó cuando un deporte se animó a acortar.</p>
+  <div class="kpis" id="kpis"></div>
+  <p class="asof">Datos revisados al 22 de diciembre de 2026 · Fuentes y metodología al final</p>
+</div></section>
+<div id="game"></div>
+<section class="fin" id="fin"></section>
+<details class="src" id="src"><summary>Fuentes y metodología</summary><div class="tw" id="srct"></div><div class="notes" id="srcn"></div></details>
+</main>
+<footer><b>FINAL DEL PARTIDO</b>Análisis propio con fuentes públicas · Juan Ignacio Fernández</footer>
+
+<script>
+{
+const C={amb:'var(--amb)',red:'var(--red)',grn:'var(--grn)',cy:'var(--cy)',mut:'#5b6573'};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=(v,d=0)=>v.toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+const KPI=[
+ ['104','partidos tiene el Mundial 2026','64 en Qatar 2022'],
+ ['27,7','partidos se perdió en promedio una estrella de la NBA en 2025-26','10,6 en los años 90'],
+ ['+35%','creció la audiencia promedio de la NBA en 2025-26','la más alta en 13 años'],
+ ['−32′','dura menos un partido de béisbol (MLB) que en 2021','3:10 h en 2021, 2:38 h en 2025']];
+
+const H=[
+{h:'Primer tiempo',q:'¿Se juega más?',p:'Partidos, calendario y descanso',min:0,lv:[
+ {id:'n1',min:10,k:'Más partidos',q:'Para un jugador de un club grande, el calendario sumó hasta 12 partidos en un año',p:'Partidos extra que puede jugar un equipo que llega a la final, con el formato nuevo de cada competencia',t:'hb',
+  d:{r:[['Mundial de Clubes','Nuevo desde 2025 · cada cuatro años',7,C.red,'0 → 7'],['Champions League','Desde 2024-25 · todos los años',4,C.amb,'13 → 17'],['Mundial','Desde 2026 · cada cuatro años',1,C.amb,'7 → 8'],['Fórmula 1','Desde 2024 · carreras por piloto',3,C.amb,'21 → 24'],['NFL','Desde 2021 · por equipo',1,C.cy,'16 → 17'],['NBA','Sin cambios desde 1967-68',0,C.cy,'82 → 82']],lab:'partidos extra',
+   st:[['70 → 73','partidos por temporada juegan en promedio los tres jugadores más usados de cada plantel (FIFPRO, 2018-19 a 2024-25); el máximo recomendado es 55'],['18','partidos por equipo quieren los dueños de la NFL; el sindicato todavía no lo negoció'],['7 → 12','días duran siete de los nueve Masters 1000 de tenis desde 2025']]},
+  take:'El fútbol sumó por dos lados: más partidos en cada torneo y torneos nuevos en el único mes libre del año. Un jugador que llegara a todas las finales entre mediados de 2025 y 2026 podía jugar hasta 12 partidos más que con los formatos viejos. La Fórmula 1 llegó a un récord de 24 carreras y las ligas de EE.UU. casi no se movieron.'},
+ {id:'n2',min:20,k:'El descanso',q:'Un futbolista de élite tiene tres semanas de vacaciones; uno de la NBA, catorce',p:'Semanas libres entre el final de una temporada y el comienzo de la siguiente',t:'hb',
+  d:{r:[['Fútbol de élite','Clubes del Mundial de Clubes 2025',3.6,C.red,'19 a 25 días'],['Lo que recomienda FIFPRO','Mínimo de descanso',4,C.amb,'4 semanas'],['NBA','Equipos que llegan a la final',14,C.cy,'14 semanas'],['MLB','Equipos que llegan a la final',15,C.cy,'15 semanas']],
+   st:[['17%','de los futbolistas que sigue FIFPRO jugó más de 55 partidos en 2023-24'],['0 de 12','clubes del Mundial de Clubes analizados por FIFPRO tuvo las cuatro semanas de descanso recomendadas'],['3 semanas','de vacaciones seguidas acordaron UEFA, clubes, ligas y FIFPRO Europa en diciembre de 2026'],['130','partidos como profesional tenía Lamine Yamal a los 18 años; a esa edad, Iniesta tenía 40 y Gavi, 60']]},
+  take:'El problema del fútbol no es solo cuántos partidos, sino que no hay un momento del año sin partidos. Las ligas de EE.UU. tienen una temporada larga, pero después paran tres meses. El fútbol, con clubes y selecciones compartiendo al mismo jugador, nunca para.'},
+ {id:'n2b',min:26,k:'La intensidad',q:'En la Premier, los equipos hacen 40% más metros en sprint que hace diez años',p:'Tocá cada deporte · ¿cada partido exige más que antes?',t:'pace',
+  d:{views:[
+    {b:'Fútbol',q:'En la Premier, los equipos hacen 40% más metros en sprint que hace diez años',c:C.red,x:['En sprint','A alta intensidad','A alta velocidad'],v:[40,27,23],dec:0,min:0,pre:'+',suf:'%',u:'Aumento de la distancia recorrida por partido, de 2015-16 a 2024-25',note:'Premier League · distancia de cada equipo por partido, medida con cámaras de seguimiento (3.750 partidos). Sprint: más de 7 metros por segundo; alta intensidad: más de 5,5.',
+     st:[['Más fuerte, no más','la distancia total por minuto bajó un poco: los jugadores no corren más, corren más rápido'],['Top 6','los jugadores de los clubes más grandes son los que más minutos y más partidos seguidos acumulan']]},
+    {b:'Tenis',q:'En el tenis, los puntos son cada vez más cortos: 4 golpes en promedio, y bajando',c:C.amb,x:['2022','2023','2024','2025'],v:[4.3,4.2,4.1,4.0],dec:1,min:3.5,u:'golpes por punto en promedio, saque incluido',note:'Promedio de golpes por punto en los grandes torneos de cancha dura de la ATP (Indian Wells, Miami, Canadá, Cincinnati, Shanghái, París y el Masters). El eje empieza en 3,5 para que se vea la diferencia.',
+     st:[['7% → 10%','de los puntos de saque terminan en ace en el circuito ATP, de 1991 a 2025 (aproximado)'],['Récord','los 50 mejores del mundo ganan su saque más que en cualquier momento desde 1992']]},
+    {b:'Béisbol',q:'Los lanzadores de la MLB tiran más fuerte que nunca: 94,8 millas por hora en promedio',c:C.amb,x:['2008','2013','2021','2025','2026'],v:[91.9,92.7,93.7,94.5,94.8],dec:1,min:90,u:'millas por hora',note:'Velocidad promedio de la recta de cuatro costuras, según Statcast. El eje empieza en 90 para que se vea la diferencia.',
+     st:[['13.666 → 32.257','días de baja por lesión de los lanzadores de la MLB, entre 2005 y 2024'],['Informe MLB 2024','la propia liga concluyó que buscar la máxima velocidad en cada lanzamiento es lo que está aumentando las lesiones']]},
+    {b:'NBA',q:'La NBA juega más rápido que hace 20 años, pero al mismo ritmo que en los 80',c:C.cy,x:['1980-81','1990-91','2000-01','2004-05','2010-11','2015-16','2020-21','2025-26'],v:[101.8,97.8,91.3,90.9,92.1,95.8,99.2,99.4],dec:1,min:85,u:'posesiones cada 48 minutos',note:'Ritmo de juego: posesiones de un equipo cada 48 minutos, según Basketball Reference. El eje empieza en 85 para que se vea la diferencia.',
+     st:[['90,9 → 99,4','posesiones por partido entre 2004-05, el mínimo, y 2025-26'],['101,8','era el ritmo en 1980-81, cuando las estrellas se perdían unos 10 partidos por temporada']]}]},
+  take:'En el fútbol, el tenis y el béisbol cada partido exige más que antes: más sprints, puntos más cortos que se definen con el saque y lanzamientos más fuertes, y en el béisbol eso ya se nota en las lesiones. La NBA es la excepción: juega más rápido que en los 2000, pero a un ritmo parecido al de los 80, cuando las estrellas faltaban mucho menos.'},
+ {id:'n3',min:32,k:'Las lesiones',q:'Las estrellas de la NBA se pierden casi el triple de partidos que en los 90',p:'Partidos que se pierde en promedio una estrella por temporada · tocá para ver el fútbol',t:'inj',
+  d:{views:[{b:'NBA',c:C.red,x:['80s','90s','2000s','2010s','2019-23','2025-26'],v:[10.4,10.6,13.9,17.4,23.9,27.7],dec:1,
+     note:'Estrella: jugador elegido All-Star o All-NBA en alguna de las tres temporadas anteriores, según el recuento de Tom Haberstroh (Yahoo Sports).'},
+    {b:'Fútbol europeo',c:C.amb,x:['2023-24','2024-25','2025-26'],v:[4123,4150,4558],dec:0,q:'Las lesiones en las cinco grandes ligas de Europa llegaron a 4.558 en una temporada',
+     note:'Lesiones registradas en las cinco grandes ligas (Inglaterra, España, Alemania, Italia y Francia), solo en partidos del torneo local. 2024-25: 27 más que el año anterior, según Howden.'}],
+   duel:[['Lo que dicen los jugadores',['<b>FIFPRO</b> (el sindicato mundial de futbolistas) dice que las lesiones aumentan, las carreras se acortan y crece el desgaste mental.','<b>Steve Kerr</b> (técnico de Golden State) culpa al ritmo del juego moderno y propone bajar a 72 partidos.']],
+         ['Lo que dicen las ligas',['<b>Adam Silver</b> (comisionado de la NBA) dice que las lesiones no aumentan a medida que avanza la temporada.','<b>Howden</b>, que mide las lesiones del fútbol europeo, registra más lesiones pero más cortas: el tiempo promedio de baja bajó de 23,8 a 20,9 días.']]],
+   st:[['+32%','lesiones musculares en partidos de liga jugados con 4 días o menos de descanso, frente a 6 días o más, según un estudio de la UEFA con 27 clubes durante 11 temporadas'],['+9%','lesiones en total en esos mismos partidos con poco descanso']]},
+  take:'Que hay más ausencias está claro, y en el fútbol hay una prueba directa: con poco descanso entre partidos hay más lesiones musculares. Lo que no está claro es cuánto pesa el calendario frente a otras causas: en la NBA parte de los partidos perdidos son descansos que eligen los equipos, y las ligas y los sindicatos leen los mismos datos de forma opuesta.'}]},
+{h:'Entretiempo',q:'¿El público se cansa?',p:'Audiencia y entradas',min:45,lv:[
+ {id:'n4',min:45,k:'La tribuna',q:'Y el público no se cansa: la NBA tuvo su mejor audiencia en 13 años, con estrellas faltando más que nunca',p:'Audiencia y público de la NBA y del béisbol (MLB) · últimas temporadas',t:'jb',
+  d:{r:[['NBA · 2025-26','+35%','creció la audiencia promedio de los partidos de temporada regular, la más alta en 13 años'],['NBA · 2025-26','920 M','de horas de partidos vistos, 25% más que el año anterior'],['NBA · 2023-26','RÉCORD','de público en estadios: las tres mejores temporadas seguidas de su historia'],['MLB · 2025','71,4 M','personas fueron a la cancha: tercer año seguido de suba']]},
+  take:'La idea de que el público está cansado de tanto partido no aparece en los números. Hay un matiz: la NBA estrenó en 2025-26 contratos con Amazon y NBC que llevan sus partidos a más pantallas, así que parte de la suba viene de ahí.'}]},
+{h:'Segundo tiempo',q:'¿Quién gana con más partidos?',p:'La plata detrás del calendario',min:46,lv:[
+ {id:'n5',min:60,k:'La plata',q:'Más partidos para vender: la FIFA duplicó lo que factura en un ciclo',p:'Tocá para ver el total y lo que vale cada partido',t:'sw',
+  d:{views:[
+   {b:'El total',q:'Más partidos para vender: la FIFA duplicó lo que factura en un ciclo',u:'Ingresos de la FIFA por ciclo de cuatro años, que termina con cada Mundial · US$ miles de millones',t:'cols',
+    d:{r:[['2015-18','Mundial Rusia',6.4,C.mut],['2019-22','Mundial Qatar',7.57,C.mut],['2023-26','Mundial 2026',15,C.amb]],pre:'',dec:1,plus:2,
+     st:[['US$ 76.000 M','paga la TV a la NBA por 11 años, desde 2025-26'],['US$ 110.000 M','pagan la TV y Amazon a la NFL por 11 años: unos US$ 10.000 M por año'],['€ 4.500 M','por temporada espera facturar la Champions con su nuevo formato, contra unos € 3.500 M antes']]}},
+   {b:'Cada partido',q:'Pero cada partido vale menos: el Mundial factura 54% más y cada partido se vende 19% más barato',u:'Mundial 2026 frente a Qatar 2022 · variación %',t:'div',
+    d:{r:[['Ingresos totales del torneo',54,C.grn],['Valor de los derechos de TV por partido',-19,C.red]],
+     st:[['64 → 104','partidos: más del 60% más de inventario para vender'],['hasta −28%','podría caer el ingreso promedio por partido de la Champions con el nuevo formato, según una proyección de Il Sole 24 Ore']]}}]},
+  take:'El total crece porque hay más partidos, no porque cada uno valga más. Es la trampa del calendario: para seguir facturando más hay que agregar partidos, y cada partido extra vale un poco menos que el anterior.'},
+ {id:'n6',min:72,k:'Los jugadores también cobran',q:'Los jugadores también ganan: en la NBA y la NFL se quedan con casi la mitad de lo que factura la liga',p:'Parte de los ingresos de la liga que va a los sueldos de los jugadores, según cada convenio colectivo',t:'hb',
+  d:{r:[['NBA','convenio 2023, entre 49% y 51%',51,C.cy,'51%'],['NFL con 16 partidos','promedio del convenio 2011',47,C.mut,'47%'],['NFL con 17 partidos','convenio 2020, mínimo',48.5,C.grn,'48,5%']],max:60,
+   st:[['Por poco','votaron los jugadores de la NFL el convenio que sumó el partido 17 a cambio de una parte mayor'],['US$ 6 M','ganó Sinner por tres partidos de exhibición en el Six Kings Slam; por siete partidos a cinco sets en Wimbledon cobró algo más de US$ 4 M']]},
+  take:'Cada partido nuevo también sube los sueldos, por eso la queja de los jugadores no es tan simple: en la NFL aceptaron un partido más a cambio de una parte mayor, y en el tenis los que piden menos torneos llenan los huecos con exhibiciones millonarias.'}]},
+{h:'Alargue',q:'¿Y si se acorta?',p:'Partidos largos, atención corta y los que se animaron a cambiar',min:90,lv:[
+ {id:'n10',min:88,k:'La transmisión',q:'Un partido de NFL dura más de tres horas para 60 minutos de reloj y unos 11 de juego',p:'Cuánto dura un partido de principio a fin, frente a lo que marca el reglamento · minutos',t:'tv',
+  d:{r:[['NFL','4 cuartos de 15 minutos',60,191,'3:11 h'],['Tenis · Grand Slam','Hombres, al mejor de 5 sets',null,172,'2:52 h'],['MLB','Nueve entradas',null,158,'2:38 h'],['NBA','4 cuartos de 12 minutos',48,135,'2:15 h'],['Fútbol · Premier League','2 tiempos de 45 minutos',90,115,'1:55 h']],
+   st:[['11 min','dura la acción real en un partido de NFL: el resto son pausas'],['55 min','estuvo la pelota en juego en un partido de la Premier League 2025-26'],['26%','de la Generación Z en EE.UU. se define como fanático que mira partidos completos'],['51%','de la Generación Z dice que los resúmenes le están reemplazando los partidos en vivo']]},
+  take:'Los partidos duran cada vez más, y los más jóvenes miran cada vez menos partidos enteros. No quiere decir que el deporte deba cambiar sí o sí: la NBA dura más de dos horas y tuvo su mejor año. Pero la pregunta de cuánto respetar la tradición ya está en todos los deportes.'},
+ {id:'n7',min:90,k:'El reloj',q:'El béisbol se animó a acortar: 32 minutos menos por partido y tres años seguidos con más público',p:'MLB · duración promedio de un partido de nueve entradas y público total en la temporada',t:'mlb',
+  d:{x:['2018','2019','2020','2021','2022','2023','2024','2025'],dur:[181,186,188,190,184,160,156,158],pub:[69.6,68.5,null,null,64.6,70.7,71.3,71.4],mark:5,
+   st:[['391 → 3','partidos de más de tres horas y media entre 2021 y 2025'],['2023','año en que llegó el reloj de lanzamiento: el lanzador tiene un tiempo límite para tirar'],['US$ 15 M','vale cada partido de la IPL de cricket en derechos de TV, más que uno de la Premier League. Se juega en formato corto, de unas tres horas, en vez de los cinco días del cricket tradicional']]},
+  take:'Antes del reloj, el público venía cayendo año tras año. Desde que el partido dura media hora menos, volvió a crecer. No prueba que el cambio lo explique todo, y no es el único: en el cricket, el formato corto creó la liga que más vale por partido después de la NFL.'},
+ {id:'n8',min:93,k:'Tiempo de descuento',q:'Pasar a 3 sets cambiaría pocos ganadores y sacaría más de un tercio de los sets',p:'Tenis · partidos de hombres en los Grand Slam, los únicos al mejor de 5 sets · tocá para comparar',t:'tenis',
+  d:{f:[{b:'Al mejor de 5',sets:5,avg:'3,7'},{b:'Al mejor de 3',sets:3,avg:'2,3'}],
+   l:[['172′','duraba en promedio un partido de hombres en un Grand Slam en 2024; en 1999 eran unos 140'],['89%','de los partidos de la Era Abierta los ganó el que iba adelante después del tercer set'],['20','finales de Grand Slam habrían tenido otro campeón si se jugaban al mejor de 3']],
+   duel:[['A favor de cambiar',['<b>Djokovic</b> propuso jugar al mejor de 3 en todos los torneos.','<b>Jack Draper</b> quiere 3 sets hasta cuartos de final y 5 desde ahí.','<b>El director del Abierto de Australia</b> dijo que los Grand Slam podrían cambiar el formato en el futuro.']],
+         ['En contra',['<b>Carlos Alcaraz</b>: jugar al mejor de 3 sería “matar el legado de los Grand Slam”.','<b>Alexander Zverev</b>: “Es historia”, y es lo más difícil de ganar en el tenis.']]]},
+  take:'Los números juegan para los que quieren cambiar: el formato largo casi no cambia quién gana y alarga mucho los partidos. Pero los mejores del mundo lo defienden, porque es lo que hace distintos a los Grand Slam.'},
+ {id:'n11',min:94,k:'Las propuestas',q:'Cada deporte discute su propia forma de jugar menos',p:'Qué se propone en cada deporte, quién lo pide y en qué quedó · deslizá las tarjetas',t:'cards',
+  d:{c:[{s:'Fútbol',c:C.red,st:'Acuerdo parcial',p:[['Un mínimo de descanso garantizado','FIFPRO pide 4 semanas de vacaciones y 4 de pretemporada.'],['Un tope de partidos','Los expertos que consultó FIFPRO recomiendan no pasar de 55 por temporada.'],['No sumar más torneos','Los sindicatos critican el Mundial de Clubes y el Mundial de 48 equipos.']],r:'En diciembre de 2026, UEFA, clubes, ligas y FIFPRO Europa acordaron 3 semanas seguidas de vacaciones.'},
+    {s:'NBA',c:C.cy,st:'En discusión',p:[['Temporada de 72 partidos','Lo propone Steve Kerr, técnico de Golden State.'],['Partidos de 40 minutos','Lo propuso Mark Cuban, como en el básquet FIBA.'],['Menos partidos en días seguidos','Para que las estrellas descansen sin faltar a partidos televisados.']],r:'Adam Silver dice que “no hay nada mágico en 82”, pero no hay un cambio en marcha. La regla que exige 65 partidos para ganar premios no aumentó cuántos jugadores llegan a esa cifra.'},
+    {s:'Tenis',c:C.amb,st:'En discusión',p:[['3 sets hasta cuartos de final','Lo propone Jack Draper para los Grand Slam.'],['Masters de una semana','Zverev y otros jugadores quieren volver al formato corto.'],['Una temporada más corta','El presidente de la ATP dijo que las vacaciones deberían ser más largas.']],r:'La ATP revisará el formato de 12 días recién en 2030.'},
+    {s:'NFL',c:C.grn,st:'Sin negociar',p:[['18 partidos y 2 de pretemporada','Es lo que quieren los dueños: un partido oficial más y uno de preparación menos.'],['Dos semanas libres en la temporada','Lo piden jugadores como Joe Burrow y George Kittle a cambio del partido 18.'],['Planteles más grandes','Para repartir el desgaste entre más jugadores.']],r:'El convenio colectivo vigente hasta 2030 impide sumar partidos sin acuerdo del sindicato.'},
+    {s:'MLB',c:'#b48cff',st:'Aplicado',p:[['Reloj de lanzamiento','Desde 2023: el lanzador tiene un tiempo límite.'],['Bases más grandes y menos intentos de pick-off','Más robos de base y más acción.'],['Árbitro automático de strikes','Se usa desde 2026 para revisar jugadas.']],r:'El partido dura media hora menos que en 2021 y el público creció tres años seguidos.'}]},
+  take:'Todos coinciden en el diagnóstico, pero cada deporte elige una salida distinta: el béisbol acortó el partido, el fútbol empieza a garantizar descanso y la NBA, el tenis y la NFL siguen discutiendo.'}]},
+{h:'Penales',q:'El caso argentino',p:'La excepción de la región',min:96,lv:[
+ {id:'n9',min:96,k:'La excepción',q:'Argentina va al revés: 30 equipos en Primera y menos partidos por equipo que las grandes ligas',p:'Partidos de temporada regular por equipo, sin contar playoffs · último formato aprobado',t:'hb',
+  d:{r:[['Premier League','20 equipos',38,C.mut,'38'],['LaLiga','20 equipos',38,C.mut,'38'],['Serie A','20 equipos',38,C.mut,'38'],['Brasileirão','20 equipos',38,C.mut,'38'],['Liga Profesional 2026','30 equipos, dos zonas',32,C.amb,'32'],['Liga Profesional 2027','30 equipos, todos contra todos',30,C.amb,'30']],max:38,
+   st:[['30','equipos en Primera, contra 20 en las grandes ligas de Europa y en Brasil'],['3','campeones por año desde 2027: Apertura, Clausura y la tabla anual'],['7','cambios de formato en la gestión de Claudio Tapia en la AFA'],['25.000 km','viajó Moisés Caicedo con Ecuador en una sola fecha FIFA de 2024, y volvió a jugar los 90 minutos en la Premier'],['6 de 16','sedes del Mundial 2026 tienen riesgo “extremadamente alto” de lesiones por calor, según FIFPRO']]},
+  take:'Con 30 equipos no da el calendario para jugar ida y vuelta: cada club juega menos partidos de liga y se reparten más títulos. Es otra forma de llenar el calendario: en vez de más partidos, más finales para vender. Y para los jugadores sudamericanos el desgaste no se mide solo en partidos: se mide en kilómetros y en grados.'}]}];
+
+
+const FIN=[['Se juega más','Un jugador de un club grande puede jugar hasta 12 partidos más por año; las ligas de EE.UU. casi no cambiaron.'],['El cuerpo lo siente','El fútbol casi no tiene vacaciones, cada partido es más intenso y con poco descanso hay más lesiones musculares.'],['El público no se va','La NBA tuvo su mejor audiencia en 13 años y el béisbol suma gente desde que acortó los partidos.'],['La plata lo explica','La FIFA duplicó lo que factura, aunque cada partido vale menos.'],['Los partidos son largos','Un partido de NFL dura más de tres horas y la mitad de la Generación Z ya prefiere los resúmenes.'],['Acortar funciona','El béisbol lo probó y le salió bien; el tenis, la NBA y la NFL lo discuten.']];
+
+const SRC=[
+ ['Más partidos','FIFA (Mundial 2026: 8 partidos para los finalistas; Mundial de Clubes: 32 equipos); UEFA vía UCFB (Champions: hasta 17 partidos); NFL; NBA; FIFPRO y Football Benchmark (partidos de los jugadores más usados); ATP (Masters 1000 de 12 días); Front Office Sports (18 partidos en la NFL)','2018–2026','Formatos oficiales; datos de FIFPRO; suma de partidos extra: cálculo propio'],
+ ['El descanso','FIFPRO, Player Workload Monitoring 2023-24, 2024-25 y 2026, vía Reuters, Front Office Sports y RTÉ; AP (Yamal); beIN Sports (acuerdo UEFA–FIFPRO Europa)','2023–2026','Dato informado por FIFPRO'],
+ ['La intensidad','Allen, Taberner, Zhilkin y Green (2025), British Journal of Sports Medicine (Premier League 2015-16 a 2024-25); Matthew Willis y Tennis Insights (golpes por punto); Tennis Abstract (aces); Defector (saques ganados); MLB Statcast vía AP y NBC (velocidad); MLB.com (días de lesión e informe de 2024); Basketball Reference (ritmo de la NBA)','1980–2026','Dato observado'],
+ ['Las lesiones','Bengtsson, Ekstrand y Hägglund (2013), estudio de lesiones de clubes de élite de la UEFA; Tom Haberstroh (Yahoo Sports) vía OutKick (NBA); Howden, Men’s European Football Injury Index (fútbol); NBC Sports (Silver); CBS Sports (Kerr)','1980–2026','Recuento de la fuente; 2024-25 de fútbol: cálculo propio'],
+ ['La tribuna','NBA (audiencia 2025-26, vía NBC); MLB (público 2025)','2023–2026','Dato informado por las ligas'],
+ ['La plata','FIFA vía The Guardian, Fortune e Il Sole 24 Ore (ingresos por ciclo); SBJ y S&P Global (NFL); NBA (contrato de TV); UCFB (Champions)','2015–2026','Dato informado; 2023-26: “más de US$ 15.000 M”, anuncio de la FIFA'],
+ ['La plata · cada partido','Caretta Research vía SVG Europe (Mundial 2026); Il Sole 24 Ore (proyección de la Champions)','2022–2026','Estimación de la consultora; proyección'],
+ ['Los jugadores también cobran','Convenios colectivos NBA 2023 y NFL 2020 vía CBS Sports, Front Office Sports y NFLPA; Sportskeeda y Front Office Sports (Six Kings Slam y Wimbledon)','2011–2025','Dato informado'],
+ ['La transmisión','MediaPost (NFL 2025); The F5 (NBA 2024-25); Premier League y Opta (fútbol 2025-26); Sky Sports (tenis 2024); MLB (2025); The Wall Street Journal (acción en la NFL); USC y YouGov, y Bango (Generación Z, 2026)','2024–2026','Dato observado; fútbol: suma propia con el entretiempo'],
+ ['El reloj','MLB (duración y público); theScore (serie de público); ESPNcricinfo y Wisden (derechos de la IPL 2023-27)','2018–2025','Dato observado'],
+ ['Tiempo de descuento','Sky Sports, análisis de datos de Grand Slam; Between the Pipes (duración en 1999); Reuters (Alcaraz, Zverev); BBC vía SEN (Draper); Tennis Majors (Djokovic)','Era Abierta–2026','Dato observado y declaraciones'],
+ ['Las propuestas','FIFPRO; CBS Sports (Kerr, Cuban); Front Office Sports (regla de 65 partidos); theScore (Silver); BBC vía SEN (Draper); Fanatik (Zverev); Flashscore y Tennis Majors (Gaudenzi); Front Office Sports, NFL.com y CBS Sports (NFL); MLB','2023–2026','Propuestas y declaraciones públicas'],
+ ['La excepción','Liga Profesional de Fútbol vía La Capital, El Economista y Perfil; FIFPRO (Caicedo, calor en sedes del Mundial)','2026–2027','Formato aprobado']];
+const NOTES=[
+ 'Más partidos: la Fórmula 1 se mide en carreras por temporada (21 en 2019, 24 desde 2024, más seis carreras sprint). Se cuenta el máximo de partidos que puede jugar un equipo que llega a la final de cada competencia, antes y después del cambio de formato. Los 12 partidos extra suman Champions (+4), Mundial de Clubes (+7) y Mundial (+1) para un jugador que llegó a todas las finales entre 2025 y 2026; es un máximo, no el caso típico.',
+ 'Duración: es el tiempo de principio a fin del partido, sin la previa ni el post de la transmisión. Fútbol: duración media de los partidos de la Premier League 2025-26 (100 minutos con el tiempo agregado) más 15 minutos de entretiempo. La acción real de la NFL es una medición de The Wall Street Journal.',
+ 'Intensidad: los datos del fútbol son de la Premier League, el único gran torneo con series largas de seguimiento físico publicadas en estudios académicos; el sistema de cámaras cambió en 2019-20 (de TRACAB a Second Spectrum). Los golpes por punto del tenis son de los torneos de cancha dura más importantes de la ATP; el porcentaje de aces es de todo el circuito. En la NBA, ritmo es la cantidad de posesiones, no la velocidad de los jugadores.',
+ 'Lesiones: el estudio de la UEFA compara partidos de liga según los días de descanso previos (4 o menos contra 6 o más) en 27 clubes durante 11 temporadas. Los números de la NBA cuentan partidos perdidos por cualquier motivo, lesión o descanso, y no separan una cosa de la otra. Howden cuenta lesiones en los partidos de liga de cada país; el dato de 2024-25 se calcula sumando las 27 lesiones más que informó sobre 2023-24.',
+ 'Audiencia: la NBA mide la audiencia promedio en sus cuatro socios de TV y streaming, que en 2025-26 cambiaron respecto del año anterior.',
+ 'Ingresos de la FIFA: dólares corrientes de cada ciclo. El ciclo 2023-26 incluye el primer Mundial de Clubes de 32 equipos. El valor por partido es una estimación de Caretta Research para los derechos de TV internacionales.',
+ 'MLB: duración de los partidos de nueve entradas. 2020 fue una temporada corta y sin público; 2020 y 2021 no aparecen en la serie de público por las restricciones de la pandemia.',
+ 'Tenis: los datos de sets y de finales son del análisis de Sky Sports sobre todos los partidos de hombres en Grand Slam de la Era Abierta. Las mujeres juegan al mejor de 3 en todos los torneos.',
+ 'Cálculos propios: porcentajes de variación y sumas. Montos en dólares o euros corrientes de cada año.'];
+
+/* ===== renderers ===== */
+function tiles(el,d){if(d.st)el.insertAdjacentHTML('beforeend','<div class="tiles">'+d.st.map(s=>`<div class="tl"><b>${esc(s[0])}</b><p>${esc(s[1])}</p></div>`).join('')+'</div>')}
+function duel(el,ds){el.insertAdjacentHTML('beforeend','<div class="duel">'+ds.map((g,i)=>`<div class="du ${i?'b':'a'}"><h4>${esc(g[0])}</h4><ul>${g[1].map(x=>'<li>'+x+'</li>').join('')}</ul></div>`).join('')+'</div>')}
+const R={
+hb(el,d){const mx=d.max||Math.max(...d.r.map(r=>r[2]));
+  el.insertAdjacentHTML('beforeend','<div class="hb">'+d.r.map(r=>`<div class="hb-r" style="--c:${r[3]}"><div class="hb-n">${esc(r[0])}<small>${esc(r[1])}</small></div><div class="hb-t"><i data-w="${Math.max(r[2]/mx*100,r[2]?1:.6)}"></i></div><div class="hb-v">${r[4]!=null?esc(r[4]):d.u==='%'?(r[2]?'+':'')+r[2]+'%':r[2]}</div></div>`).join('')+'</div>');
+  el._show=()=>el.querySelectorAll('.hb-t i').forEach(i=>i.style.width=i.dataset.w+'%');tiles(el,d)},
+pair(el,d){el.insertAdjacentHTML('beforeend','<div class="hb">'+d.r.map(r=>{const mx=Math.max(r[1],r[2]);return `<div style="display:grid;gap:8px"><div class="hb-n" style="margin-bottom:2px">${esc(r[0])}</div>`+[[d.a,r[1],C.mut],[d.b,r[2],C.amb]].map(x=>`<div class="hb-r" style="--c:${x[2]};grid-template-columns:90px minmax(0,1fr) 110px"><div class="hb-n"><small style="font-size:13px">${x[0]}</small></div><div class="hb-t"><i data-w="${x[1]/mx*100}"></i></div><div class="hb-v">${x[1]} <small style="font:12px Inter;color:var(--dim)">${r[3]}</small></div></div>`).join('')+'</div>'}).join('')+'</div>');
+  el._show=()=>el.querySelectorAll('.hb-t i').forEach(i=>i.style.width=i.dataset.w+'%');tiles(el,d)},
+inj(el,d){const lv=el.closest('.lv'),h=lv.querySelector('h3'),q0=h.textContent;
+  el.insertAdjacentHTML('beforeend','<div class="ctl">'+d.views.map((v,i)=>`<button type="button" class="btn${i?'':' on'}" data-i="${i}" aria-pressed="${!i}">${esc(v.b)}</button>`).join('')+'</div><div class="cw"></div><p class="fn"></p>');
+  const cw=el.querySelector('.cw'),fn=el.querySelector('.fn');
+  const draw=k=>{const v=d.views[k],mx=Math.max(...v.v)*1.12;h.textContent=v.q||q0;fn.textContent=v.note;
+    cw.innerHTML=`<div class="cols">${v.v.map(x=>`<div class="co" style="--c:${v.c}"><b>${v.pre||''}${num(x,v.dec)}${v.suf||''}</b><i data-h="${x/mx*100}"></i></div>`).join('')}</div><div class="co-l">${v.x.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>cw.querySelectorAll('.co i').forEach(i=>i.style.height=i.dataset.h+'%')))};
+  el.querySelector('.ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('.ctl .btn').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});draw(+b.dataset.i)};
+  el._show=()=>draw(0);duel(el,d.duel);tiles(el,d)},
+pace(el,d){const lv=el.closest('.lv'),h=lv.querySelector('h3');
+  el.insertAdjacentHTML('beforeend','<div class="ctl">'+d.views.map((v,i)=>`<button type="button" class="btn${i?'':' on'}" data-i="${i}" aria-pressed="${!i}">${esc(v.b)}</button>`).join('')+'</div><div class="cw"></div><p class="fn"></p><div class="pt"></div>');
+  const cw=el.querySelector('.cw'),fn=el.querySelector('.fn'),pt=el.querySelector('.pt');
+  const draw=k=>{const v=d.views[k],mx=Math.max(...v.v),top=mx+(mx-v.min)*.12;h.textContent=v.q;fn.textContent=v.note;pt.innerHTML='';tiles(pt,v);
+    cw.innerHTML=`<p class="fn" style="margin:0 0 4px">${esc(v.u)}</p><div class="cols" style="${v.x.length<4?'max-width:560px':''}">${v.v.map(x=>`<div class="co" style="--c:${v.c}"><b>${v.pre||''}${num(x,v.dec)}${v.suf||''}</b><i data-h="${(x-v.min)/(top-v.min)*100}"></i></div>`).join('')}</div><div class="co-l" style="${v.x.length<4?'max-width:560px':''}">${v.x.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>cw.querySelectorAll('.co i').forEach(i=>i.style.height=i.dataset.h+'%')))};
+  el.querySelector('.ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('.ctl .btn').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});draw(+b.dataset.i)};
+  el._show=()=>draw(0)},
+jb(el,d){el.insertAdjacentHTML('beforeend','<div class="jb">'+d.r.map(r=>`<div data-k="${esc(r[0])}"><b>${esc(r[1])}</b><p>${esc(r[2])}</p></div>`).join('')+'</div>')},
+cols(el,d){const mx=Math.max(...d.r.map(r=>r[2]))*1.12;
+  el.insertAdjacentHTML('beforeend',`<div class="cols" style="max-width:640px">${d.r.map((r,i)=>`<div class="co" style="--c:${r[3]}"><b>${i===d.plus?'+':''}${num(r[2],r[2]%1?2:0)}</b><i data-h="${r[2]/mx*100}"></i></div>`).join('')}</div><div class="co-l" style="max-width:640px">${d.r.map(r=>`<span>${esc(r[0])}<em>${esc(r[1])}</em></span>`).join('')}</div>`);
+  el._show=()=>el.querySelectorAll('.co i').forEach(i=>i.style.height=i.dataset.h+'%');tiles(el,d)},
+div(el,d){const mx=Math.max(...d.r.map(r=>Math.abs(r[1])));
+  el.insertAdjacentHTML('beforeend','<div class="hb">'+d.r.map(r=>{const w=Math.abs(r[1])/mx*50;return `<div class="hb-r" style="--c:${r[2]}"><div class="hb-n">${esc(r[0])}</div><div class="hb-t" style="background:#10151c"><span style="position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px solid #4a5666"></span><i data-w="${w}" style="${r[1]<0?'left:auto;right:50%':'left:50%'}"></i></div><div class="hb-v">${r[1]>0?'+':'−'}${Math.abs(r[1])}%</div></div>`}).join('')+'</div>');
+  el._show=()=>el.querySelectorAll('.hb-t i').forEach(i=>i.style.width=i.dataset.w+'%');tiles(el,d)},
+mlb(el,d){const f=document.createElement('div');f.className='fig';f.style.height='330px';const s=document.createElementNS('http://www.w3.org/2000/svg','svg');f.append(s);
+  el.insertAdjacentHTML('beforeend','<div class="lg2"><span><i style="background:var(--amb)"></i>Duración del partido (eje izquierdo)</span><span><i style="background:var(--grn)"></i>Público en la temporada, millones (eje derecho)</span></div>');el.append(f);
+  const draw=()=>{const W=f.clientWidth,Hh=f.clientHeight,sm=W<520,m={l:sm?40:54,r:sm?50:74,t:34,b:30},n=d.x.length,X=i=>m.l+i*(W-m.l-m.r)/(n-1);
+    const Yd=v=>m.t+(Hh-m.t-m.b)*(1-(v-140)/(200-140)),Yp=v=>m.t+(Hh-m.t-m.b)*(1-(v-56)/(76-56));let g='';
+    [150,165,180,195].forEach(t=>g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Yd(t)}" y2="${Yd(t)}" stroke="#1f2731" stroke-dasharray="3 4"/><text x="${m.l-8}" y="${Yd(t)+4}" text-anchor="end" style="fill:var(--amb)">${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</text>`);
+    [60,65,70,75].forEach(t=>g+=`<text x="${W-4}" y="${Yp(t)+4}" text-anchor="end" style="fill:var(--grn)">${t} M</text>`);
+    const xm=(X(d.mark-1)+X(d.mark))/2;g+=`<line x1="${xm}" x2="${xm}" y1="${m.t-18}" y2="${Hh-m.b}" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 4"/><text x="${xm+6}" y="${m.t-8}" style="fill:var(--red);font:12px var(--led)">${sm?'Reloj':'Llega el reloj de lanzamiento'}</text>`;
+    g+=`<text x="${(X(2)+X(3))/2}" y="${Yp(62)}" text-anchor="middle" style="fill:var(--dim);font-size:11px">${sm?'':'sin público por la pandemia'}</text>`;
+    const pd=d.dur.map((v,i)=>[X(i),Yd(v)]);g+=`<polyline points="${pd.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--amb)" stroke-width="4" stroke-linejoin="round"/>`;
+    const segs=[];let cur=[];d.pub.forEach((v,i)=>{if(v==null){if(cur.length)segs.push(cur);cur=[]}else cur.push([X(i),Yp(v),v])});if(cur.length)segs.push(cur);
+    segs.forEach(sg=>g+=`<polyline points="${sg.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="var(--grn)" stroke-width="4" stroke-linejoin="round"/>`);
+    g+=`<line x1="${X(1)}" x2="${X(4)}" y1="${Yp(d.pub[1])}" y2="${Yp(d.pub[4])}" stroke="var(--grn)" stroke-width="2" stroke-dasharray="3 5" opacity=".6"/>`;
+    pd.forEach((p,i)=>{g+=`<rect x="${p[0]-5}" y="${p[1]-5}" width="10" height="10" fill="var(--amb)"/>`;if(!sm||i===0||i===3||i===n-1)g+=`<text class="v" x="${p[0]}" y="${p[1]-11}" text-anchor="middle" style="font-size:${sm?11:13}px">${Math.floor(d.dur[i]/60)}:${String(d.dur[i]%60).padStart(2,'0')}</text>`});
+    segs.flat().forEach((p,k)=>{g+=`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="var(--grn)"/>`;g+=`<text class="v" x="${p[0]}" y="${p[1]+22}" text-anchor="middle" style="fill:var(--grn);font-size:${sm?11:13}px">${sm&&k%2?'':num(p[2],1)}</text>`});
+    d.x.forEach((x,i)=>g+=`<text x="${X(i)}" y="${Hh-8}" text-anchor="middle">${sm?"'"+x.slice(2):x}</text>`);s.innerHTML=g};
+  new ResizeObserver(draw).observe(f);tiles(el,d)},
+tv(el,d){const mx=200;
+  el.insertAdjacentHTML('beforeend','<div class="lg2"><span><i style="background:#5b6573"></i>Lo que marca el reloj del reglamento</span><span><i style="background:var(--amb)"></i>Lo que dura de principio a fin</span></div><div class="hb tvb">'+d.r.map(r=>`<div class="hb-r" style="--c:var(--amb)"><div class="hb-n">${esc(r[0])}<small>${esc(r[1])}</small></div><div class="tv-t"><div class="hb-t"><i data-w="${r[3]/mx*100}"></i></div><div class="hb-t sm" style="--c:#5b6573">${r[2]?`<i data-w="${r[2]/mx*100}"></i>`:'<span class="nc">sin reloj</span>'}</div></div><div class="hb-v">${esc(r[4])}${r[2]?`<small>reloj: ${r[2]}′</small>`:''}</div></div>`).join('')+'</div>');
+  el._show=()=>el.querySelectorAll('.hb-t i').forEach(i=>i.style.width=i.dataset.w+'%');tiles(el,d)},
+cards(el,d){el.insertAdjacentHTML('beforeend',`<div class="cw2"><div class="ctrack" tabindex="0" aria-label="Propuestas por deporte">${d.c.map(c=>`<article class="pc" style="--c:${c.c}"><div class="pc-h"><b>${esc(c.s)}</b><span>${esc(c.st)}</span></div><ol>${c.p.map((p,i)=>`<li><em>${i+1}</em><div><strong>${esc(p[0])}</strong><p>${esc(p[1])}</p></div></li>`).join('')}</ol><p class="pc-r"><b>EN QUÉ QUEDÓ</b>${esc(c.r)}</p></article>`).join('')}</div><div class="cnav"><button type="button" class="btn cp" aria-label="Anterior">◄</button><span class="cn">1 / ${d.c.length}</span><button type="button" class="btn cnx" aria-label="Siguiente">►</button></div></div>`);
+  const tr=el.querySelector('.ctrack'),cards=[...tr.children],cn=el.querySelector('.cn');let k=0;
+  const go=i=>{k=Math.max(0,Math.min(cards.length-1,i));tr.scrollTo({left:cards[k].offsetLeft-tr.offsetLeft-(tr.clientWidth-cards[k].clientWidth)/2,behavior:'smooth'})};
+  tr.addEventListener('scroll',()=>{const c=tr.scrollLeft+tr.clientWidth/2;let b=0,bd=1e9;cards.forEach((x,i)=>{const dd=Math.abs(x.offsetLeft-tr.offsetLeft+x.clientWidth/2-c);if(dd<bd){bd=dd;b=i}});k=b;cn.textContent=(b+1)+' / '+cards.length;cards.forEach((x,i)=>x.classList.toggle('on',i===b))},{passive:true});
+  el.querySelector('.cp').onclick=()=>go(k-1);el.querySelector('.cnx').onclick=()=>go(k+1);cards[0].classList.add('on')},
+sw(el,d){const h=el.closest('.lv').querySelector('h3'),sb=el.closest('.lv').querySelector('.sub');
+  el.insertAdjacentHTML('beforeend','<div class="ctl">'+d.views.map((v,i)=>`<button type="button" class="btn${i?'':' on'}" data-i="${i}" aria-pressed="${!i}">${esc(v.b)}</button>`).join('')+'</div><div class="swb"></div>');
+  const c=el.querySelector('.swb');
+  const draw=k=>{const v=d.views[k];h.textContent=v.q;sb.textContent=v.u;c.innerHTML='';R[v.t](c,v.d);requestAnimationFrame(()=>requestAnimationFrame(()=>c._show&&c._show()))};
+  el.querySelector('.ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('.ctl .btn').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});draw(+b.dataset.i)};
+  el._show=()=>draw(0)},
+tenis(el,d){el.insertAdjacentHTML('beforeend',`<div class="ctl">${d.f.map((v,i)=>`<button type="button" class="btn${i?'':' on'}" data-i="${i}" aria-pressed="${!i}">${esc(v.b)}</button>`).join('')}</div><div class="tn"><div class="tsb"><div class="tsb-h"><span>Formato</span><span class="tf"></span></div><div class="tsets">${[1,2,3,4,5].map(n=>`<i>${n}</i>`).join('')}</div><div class="tbig"><b class="ta"></b><span>sets se juegan en promedio por partido</span></div></div><div class="tlist">${d.l.map(x=>`<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}</div></div>`);
+  const draw=k=>{const v=d.f[k];el.querySelector('.tf').textContent=v.b;el.querySelector('.ta').textContent=v.avg;
+    el.querySelectorAll('.tsets i').forEach((x,i)=>{x.classList.toggle('on',i<Math.round(parseFloat(v.avg.replace(',','.'))));x.classList.toggle('off',i>=v.sets)})};
+  el.querySelector('.ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('.ctl .btn').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});draw(+b.dataset.i)};
+  draw(0);duel(el,d.duel)}
+};
+
+/* ===== render ===== */
+document.getElementById('kpis').innerHTML=KPI.map(k=>`<div class="kp"><b>${esc(k[0])}</b><span>${esc(k[1])}</span><em>${esc(k[2])}</em></div>`).join('');
+const G=document.getElementById('game');
+H.forEach(hh=>{G.insertAdjacentHTML('beforeend',`<div class="half"><b>${esc(hh.h)}</b><div><h2>${esc(hh.q)}</h2><p>${esc(hh.p)}</p></div></div>`);
+  hh.lv.forEach(l=>{G.insertAdjacentHTML('beforeend',`<article class="lv" id="${l.id}" data-min="${l.min}" data-per="${esc(hh.h)}"><div class="lv-k"><b>${l.min}′</b>${esc(l.k)}</div><h3>${esc(l.q)}</h3><p class="sub">${esc(l.p)}</p><div class="body"></div><p class="take">${esc(l.take)}</p></article>`);
+    R[l.t](document.querySelector('#'+l.id+' .body'),l.d)})});
+document.getElementById('fin').innerHTML=`<h2>Resultado final</h2><div class="vs" aria-hidden="true"><div class="tm">Jugadores</div><div class="sc"><i>1</i><em>:</em><i>3</i></div><div class="tm r">Calendario</div></div><ol>${FIN.map(f=>`<li><b>${esc(f[0])}</b><span>${esc(f[1])}</span></li>`).join('')}</ol><p class="fn" style="margin-top:14px">El punto de los jugadores es el béisbol: el único caso en que acortar se probó y salió bien.</p>`;
+document.getElementById('srct').innerHTML='<table><thead><tr><th>Nivel</th><th>Fuente</th><th>Período</th><th>Tipo de dato</th></tr></thead><tbody>'+SRC.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+document.getElementById('srcn').innerHTML=NOTES.map(n=>'<p>'+esc(n)+'</p>').join('');
+
+/* aparecer y reloj */
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');const b=x.target.querySelector('.body');if(b&&b._show&&!b._done){b._done=1;setTimeout(b._show,200)}io.unobserve(x.target)}}),{rootMargin:'0px 0px -12% 0px'});
+document.querySelectorAll('.lv').forEach(l=>io.observe(l));
+const lvs=[...document.querySelectorAll('.lv')],clk=document.getElementById('clk'),per=document.getElementById('per'),pb=document.getElementById('pbar');
+let raf=0;const tick=()=>{raf=0;const y=innerHeight*.45;let cur=null;lvs.forEach(l=>{if(l.getBoundingClientRect().top<y)cur=l});
+  const fin=document.getElementById('fin').getBoundingClientRect().top<y;
+  if(fin){clk.textContent='FT';per.textContent='FINAL'}else if(cur){const m=+cur.dataset.min;clk.textContent=m>90?"90+"+(m-90)+"'":m+"'";per.textContent=cur.dataset.per}else{clk.textContent="0'";per.textContent='PREVIA'}
+  const h=document.documentElement.scrollHeight-innerHeight;pb.style.width=(h>0?scrollY/h*100:0)+'%'};
+addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(tick)},{passive:true});tick();
+}
+</script>
+</body>
+</html>
