@@ -1,6 +1,6 @@
 # Tiempo de juego 2026
 
-Dashboard interactivo sobre el calendario del deporte profesional: los jugadores piden jugar menos, pero las ligas suman partidos. Fútbol, NBA, NFL, tenis y béisbol: cuánto se juega, cuánto se descansa, si cada partido es más intenso, las lesiones, la audiencia, quién gana con más partidos, partidos cada vez más largos y los deportes que se animaron a acortar.
+Dashboard interactivo sobre el calendario del deporte profesional, planteado como un debate: los jugadores piden jugar menos, pero las ligas suman partidos. Qué piden (partidos, descanso, intensidad, lesiones), si los datos les dan la razón, qué plata hay detrás (contratos de TV, copas, sueldos) y quién se animó a cambiar (el reloj del béisbol, los 5 sets del tenis, las propuestas de cada deporte). Fútbol, NBA, NFL, tenis y béisbol, con un apartado sobre Argentina.
 
 **Verlo online:** https://juanignaciofernandez-eng.github.io/tiempo-de-juego/
 
